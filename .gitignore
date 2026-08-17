@@ -13,6 +13,7 @@
 **/exports/
 **/calendar_events/
 **/pathway_interview_data/
+**/test_data/
 
 # Credentials and local tooling
 .env
