@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 20px;
+        background: #1F4E79;
+        min-height: 100vh;
+      }
+      
+      .container {
+        max-width: 1600px;
+        margin: 0 auto;
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      }
+      
+      header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+      
+      h1 {
+        color: #2E3A45;
+        font-size: 32px;
+        margin-bottom: 10px;
+      }
+      
+      .subtitle {
+        color: #7f8c8d;
+        font-size: 16px;
+      }
+      
+      .controls {
+        margin-bottom: 25px;
+        padding: 20px;
+        background: #EAEFF2;
+        border-radius: 8px;
+        border-left: 4px solid #5AB9EA;
+      }
+      
+      .controls label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #2E3A45;
+        font-size: 14px;
+      }
+      
+      .controls select {
+        width: 100%;
+        max-width: 400px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+      }
+      
+      .kpi-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+      
+      .kpi-card {
+        background: #2FA8A2;
+        color: white;
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      }
+      
+      .kpi-card h3 {
+        font-size: 14px;
+        margin-bottom: 10px;
+        opacity: 0.9;
+        font-weight: 500;
+      }
+      
+      .kpi-card .value {
+        font-size: 36px;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+      
+      .kpi-card .subtitle {
+        font-size: 12px;
+        opacity: 0.8;
+        color: white;
+      }
+      
+      .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+        gap: 25px;
+        margin-bottom: 25px;
+      }
+      
+      .chart-container {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border: 1px solid #e0e0e0;
+      }
+      
+      .chart-container h2 {
+        font-size: 18px;
+        color: #2E3A45;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #5AB9EA;
+      }
+      
+      .chart-wrapper {
+        position: relative;
+        height: 350px;
+      }
+      
+      .chart-wrapper.tall {
+        height: 450px;
+      }
+      
+      .full-width {
+        grid-column: 1 / -1;
+      }
+      
+      .student-card {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-left: 4px solid #5AB9EA;
+        margin-bottom: 20px;
+      }
+      
+      .student-card h3 {
+        color: #2E3A45;
+        font-size: 20px;
+        margin-bottom: 15px;
+      }
+      
+      .progress-bar-container {
+        background: #EAEFF2;
+        height: 30px;
+        border-radius: 15px;
+        overflow: hidden;
+        margin: 10px 0;
+        position: relative;
+      }
+      
+      .progress-bar-fill {
+        height: 100%;
+        background: #1F4E79;
+        transition: width 0.5s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      
+      .stat-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #ecf0f1;
+      }
+      
+      .stat-row:last-child {
+        border-bottom: none;
+      }
+      
+      .stat-label {
+        font-weight: 600;
+        color: #2E3A45;
+      }
+      
+      .stat-value {
+        color: #7f8c8d;
+        font-size: 16px;
+      }
+      
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #7f8c8d;
+      }
+      
+      .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #5AB9EA;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 20px auto;
+      }
+      
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      
+      .hidden {
+        display: none;
+      }
+      
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Vet Standards Progress Dashboard</h1>
+        <p class="subtitle">Student Progress Tracking & Visualizations</p>
+      </header>
+      
+      <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Loading dashboard data...</p>
+      </div>
+      
+      <div id="dashboard" class="hidden">
+        <!-- Student Selector for Student-Specific Charts -->
+        <div class="controls">
+          <label>Select Student for Detailed Views</label>
+          <select id="studentSelector" onchange="updateStudentCharts()">
+            <option value="">-- Select a student --</option>
+          </select>
+        </div>
+        
+        <!-- KPI Cards -->
+        <div class="kpi-container">
+          <div class="kpi-card">
+            <h3>Total Students</h3>
+            <div class="value" id="kpiTotalStudents">0</div>
+            <div class="subtitle">Enrolled</div>
+          </div>
+          <div class="kpi-card">
+            <h3>Total Skills</h3>
+            <div class="value" id="kpiTotalSkills">0</div>
+            <div class="subtitle">In Curriculum</div>
+          </div>
+          <div class="kpi-card">
+            <h3>Avg Completion</h3>
+            <div class="value" id="kpiAvgCompletion">0%</div>
+            <div class="subtitle">Across All Students</div>
+          </div>
+        </div>
+        
+        <!-- Student Progress Card (for selected student) -->
+        <div id="studentProgressCard" class="student-card hidden">
+          <h3 id="selectedStudentName">Student Progress</h3>
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="studentProgressBar">0%</div>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Completion Percentage</span>
+            <span class="stat-value" id="studentCompletionPct">0%</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Skills Completed</span>
+            <span class="stat-value" id="studentCompleted">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Skills Pending</span>
+            <span class="stat-value" id="studentPending">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Average Mastery</span>
+            <span class="stat-value" id="studentAvgMastery">N/A</span>
+          </div>
+        </div>
+        
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <!-- 1. Student Skill Completion Overview -->
+          <div class="chart-container" id="allStudentsCompletionContainer">
+            <h2>Student Skill Completion Overview</h2>
+            <div class="chart-wrapper">
+              <canvas id="chartStudentCompletion"></canvas>
+            </div>
+          </div>
+          
+          <!-- 5. Distribution of Mastery Levels -->
+          <div class="chart-container" id="masteryDistributionContainer">
+            <h2>Distribution of Mastery Levels</h2>
+            <div class="chart-wrapper">
+              <canvas id="chartMasteryDistribution"></canvas>
+            </div>
+          </div>
+          
+          <!-- 4. Category Completion Across All Students -->
+          <div class="chart-container full-width" id="categoryCompletionContainer">
+            <h2>Category Completion Across All Students</h2>
+            <div class="chart-wrapper">
+              <canvas id="chartCategoryCompletion"></canvas>
+            </div>
+          </div>
+          
+          <!-- 2. Category Progress per Student (Student-Specific) -->
+          <div class="chart-container" id="studentCategoryContainer">
+            <h2>Category Progress (Selected Student)</h2>
+            <div class="chart-wrapper">
+              <canvas id="chartStudentCategory"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <script>
+      let allData = null;
+      let charts = {};
+      const TOPICS = [
+        'General Professional Demeanor',
+        'COMMUNICATION AND CLIENT RELATIONS',
+        'PHARMACY AND PHARMACOLOGY',
+        'EXAMINATION ROOM PROCEDURES',
+        'SMALL ANIMAL SURGICAL NURSING',
+        'SURGICAL PREPARATION AND POSITIONING',
+        'LABORATORY PROCEDURES',
+        'RADIOLOGY AND ULTRASONIC IMAGING'
+      ];
+      
+      window.addEventListener('load', function() {
+        loadDashboardData();
+      });
+      
+      function loadDashboardData() {
+        google.script.run
+          .withSuccessHandler(function(data) {
+            allData = data;
+            initializeDashboard();
+          })
+          .withFailureHandler(function(error) {
+            document.getElementById('loading').innerHTML = 
+              '<p style="color: #e74c3c;">Error loading data: ' + error + '</p>';
+          })
+          .loadAllData();
+      }
+      
+      function initializeDashboard() {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+        
+        // Populate student selector
+        const selector = document.getElementById('studentSelector');
+        allData.students.forEach(student => {
+          const option = document.createElement('option');
+          option.value = student.id;
+          option.textContent = student.fullName;
+          selector.appendChild(option);
+        });
+        
+        // Update KPIs
+        updateKPIs();
+        
+        // Create charts
+        createStudentCompletionChart();
+        createMasteryDistributionChart();
+        createCategoryCompletionChart();
+        
+        // Initialize student-specific charts (hidden until selection)
+        createStudentCategoryChart();
+        document.getElementById('studentCategoryContainer').classList.add('hidden');
+      }
+      
+      function updateKPIs() {
+        document.getElementById('kpiTotalStudents').textContent = allData.students.length;
+        document.getElementById('kpiTotalSkills').textContent = allData.skills.length;
+        
+        // Calculate average completion (skills with level set)
+        const completionRates = allData.students.map(student => {
+          const studentSkills = allData.studentSkillData.filter(ss => ss.studentId === student.id);
+          const completed = studentSkills.filter(ss => ss.level && ss.level.trim() !== '').length;
+          return studentSkills.length > 0 ? (completed / studentSkills.length) * 100 : 0;
+        });
+        const avgCompletion = completionRates.reduce((a, b) => a + b, 0) / completionRates.length;
+        document.getElementById('kpiAvgCompletion').textContent = Math.round(avgCompletion) + '%';
+      }
+      
+      function createStudentCompletionChart() {
+        const ctx = document.getElementById('chartStudentCompletion').getContext('2d');
+        const studentData = allData.students.map(student => {
+          const studentSkills = allData.studentSkillData.filter(ss => ss.studentId === student.id);
+          const completed = studentSkills.filter(ss => ss.level && ss.level.trim() !== '').length;
+          return {
+            name: student.fullName,
+            completion: studentSkills.length > 0 ? Math.round((completed / studentSkills.length) * 100) : 0
+          };
+        });
+        
+        charts.studentCompletion = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: studentData.map(d => d.name),
+            datasets: [{
+              label: 'Completion %',
+              data: studentData.map(d => d.completion),
+              backgroundColor: 'rgba(90, 185, 234, 0.8)',
+              borderColor: 'rgba(90, 185, 234, 1)',
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                  callback: function(value) { return value + '%'; }
+                }
+              }
+            },
+            plugins: {
+              legend: { display: false }
+            }
+          }
+        });
+      }
+      
+      function createMasteryDistributionChart() {
+        const ctx = document.getElementById('chartMasteryDistribution').getContext('2d');
+        const masteryLevels = {};
+        
+        allData.studentSkillData.forEach(ss => {
+          const level = ss.level || 'Not Set';
+          masteryLevels[level] = (masteryLevels[level] || 0) + 1;
+        });
+        
+        charts.masteryDistribution = new Chart(ctx, {
+          type: 'pie',
+          data: {
+            labels: Object.keys(masteryLevels),
+            datasets: [{
+              data: Object.values(masteryLevels),
+              backgroundColor: [
+                'rgba(31, 78, 121, 0.8)',
+                'rgba(47, 168, 162, 0.8)',
+                'rgba(90, 185, 234, 0.8)',
+                'rgba(112, 193, 123, 0.8)',
+                'rgba(244, 162, 89, 0.8)',
+                'rgba(46, 58, 69, 0.8)'
+              ]
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'right' }
+            }
+          }
+        });
+      }
+      
+      function createCategoryCompletionChart() {
+        const ctx = document.getElementById('chartCategoryCompletion').getContext('2d');
+        const categoryData = TOPICS.map(topic => {
+          const topicSkills = allData.skills.filter(s => s.topic === topic);
+          const topicSkillIds = topicSkills.map(s => s.id);
+          
+          const studentsCompleted = allData.students.filter(student => {
+            const studentSkills = allData.studentSkillData.filter(ss => 
+              ss.studentId === student.id && topicSkillIds.includes(ss.skillId)
+            );
+            const completed = studentSkills.filter(ss => ss.level && ss.level.trim() !== '').length;
+            return studentSkills.length > 0 && completed === studentSkills.length;
+          }).length;
+          
+          return studentsCompleted;
+        });
+        
+        charts.categoryCompletion = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: TOPICS,
+            datasets: [{
+              label: 'Students Completed',
+              data: categoryData,
+              backgroundColor: 'rgba(47, 168, 162, 0.8)',
+              borderColor: 'rgba(47, 168, 162, 1)',
+              borderWidth: 1
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                beginAtZero: true,
+                max: allData.students.length
+              }
+            },
+            plugins: {
+              legend: { display: false }
+            }
+          }
+        });
+      }
+      
+      function createStudentCategoryChart() {
+        const ctx = document.getElementById('chartStudentCategory').getContext('2d');
+        charts.studentCategory = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: TOPICS,
+            datasets: [{
+              label: 'Skills Completed',
+              data: [],
+              backgroundColor: 'rgba(31, 78, 121, 0.8)'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { 
+                beginAtZero: true,
+                ticks: {
+                  stepSize: 1,
+                  precision: 0
+                }
+              }
+            }
+          }
+        });
+      }
+      
+      function updateStudentCharts() {
+        const studentId = parseInt(document.getElementById('studentSelector').value);
+        
+        if (!studentId) {
+          // No student selected - show all-student charts
+          document.getElementById('studentProgressCard').classList.add('hidden');
+          document.getElementById('studentCategoryContainer').classList.add('hidden');
+          document.getElementById('allStudentsCompletionContainer').classList.remove('hidden');
+          document.getElementById('masteryDistributionContainer').classList.remove('hidden');
+          document.getElementById('categoryCompletionContainer').classList.remove('hidden');
+          return;
+        }
+        
+        // Student selected - hide all-student charts, show student-specific charts
+        document.getElementById('allStudentsCompletionContainer').classList.add('hidden');
+        document.getElementById('masteryDistributionContainer').classList.add('hidden');
+        document.getElementById('categoryCompletionContainer').classList.add('hidden');
+        
+        const student = allData.students.find(s => s.id === studentId);
+        const studentSkills = allData.studentSkillData.filter(ss => ss.studentId === studentId);
+        const completed = studentSkills.filter(ss => ss.level && ss.level.trim() !== '').length;
+        const completionPct = studentSkills.length > 0 ? Math.round((completed / studentSkills.length) * 100) : 0;
+        
+        // Show and update progress card
+        document.getElementById('studentProgressCard').classList.remove('hidden');
+        document.getElementById('selectedStudentName').textContent = student.fullName + ' - Progress Overview';
+        document.getElementById('studentProgressBar').style.width = completionPct + '%';
+        document.getElementById('studentProgressBar').textContent = completionPct + '%';
+        document.getElementById('studentCompletionPct').textContent = completionPct + '%';
+        document.getElementById('studentCompleted').textContent = completed + ' / ' + studentSkills.length;
+        document.getElementById('studentPending').textContent = (studentSkills.length - completed);
+        
+        // Show and update category chart
+        document.getElementById('studentCategoryContainer').classList.remove('hidden');
+        const categoryData = TOPICS.map(topic => {
+          const topicSkills = allData.skills.filter(s => s.topic === topic);
+          const topicSkillIds = topicSkills.map(s => s.id);
+          const studentTopicSkills = studentSkills.filter(ss => topicSkillIds.includes(ss.skillId));
+          return studentTopicSkills.filter(ss => ss.level && ss.level.trim() !== '').length;
+        });
+        
+        charts.studentCategory.data.datasets[0].data = categoryData;
+        charts.studentCategory.update();
+      }
+    </script>
+  </body>
+</html>

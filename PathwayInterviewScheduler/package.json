@@ -1,0 +1,11 @@
+{
+  "name": "the-met-hs-app-scripts",
+  "version": "1.0.0",
+  "description": "App scripts for the met hs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Luke Zhang",
+  "license": "ISC"
+}

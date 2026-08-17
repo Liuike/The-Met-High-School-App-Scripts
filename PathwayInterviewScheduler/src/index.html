@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pathway Interview Scheduler</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a73e8 0%, #137333 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #1a73e8;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: #4285f4;
+            margin-right: 12px;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            color: #202124;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #dadce0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.2s ease;
+            background: #fff;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.1);
+        }
+
+        .help-text {
+            font-size: 0.85em;
+            color: #5f6368;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        .selected-file {
+            background: #e8f5e8;
+            border: 1px solid #34a853;
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 8px;
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: #137333;
+            margin-bottom: 4px;
+        }
+
+        .file-id {
+            font-size: 0.8em;
+            color: #5f6368;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: #4285f4;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3367d6;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #3c4043;
+            border: 2px solid #dadce0;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f3f4;
+            border-color: #c4c7c5;
+        }
+
+        .status-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .status-section.show {
+            display: block;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4285f4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 12px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            background: #e8f5e8;
+            border: 1px solid #34a853;
+            color: #137333;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .error-message {
+            background: #fce8e6;
+            border: 1px solid #ea4335;
+            color: #d93025;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Pathway Interview Scheduler</h1>
+            <p>Select your Google Sheets and configure the automated interview scheduling system</p>
+        </div>
+
+        <div class="content">
+            <!-- Instructions Section -->
+            <div class="section" style="background: #e8f5e8; border: 2px solid #34a853; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
+                <h2 style="color: #137333; margin-bottom: 15px;">📋 Setup Instructions</h2>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 6px; border-left: 4px solid #34a853;">
+                    <p style="margin-bottom: 15px; line-height: 1.6; color: #495057;">
+                        <strong>For detailed setup instructions, please refer to:</strong><br>
+                        <span>Use local documentation for school-specific setup details.</span>
+                    </p>
+                    <p style="color: #495057; line-height: 1.6; font-size: 0.9em;">
+                        Enter the Spreadsheet IDs and Calendar ID in the fields below. You can find these IDs in the URLs of your Google Sheets and Calendar.
+                    </p>
+                </div>
+            </div>
+
+            <form id="configForm">
+                <div class="section">
+                    <h2 class="section-title">📊 Google Sheets Configuration</h2>
+                    
+                    <div class="form-group">
+                        <label for="formSpreadsheetId">Form Responses Spreadsheet *</label>
+                        <div class="input-container">
+                            <input type="text" id="formSpreadsheetId" name="formSpreadsheetId" required 
+                                   placeholder="Enter spreadsheet ID">
+                        </div>
+                        <div class="help-text">
+                            The Google Sheet containing interview form responses and requests.
+                        </div>
+                        <div id="formSpreadsheetSelected" class="selected-file" style="display: none;">
+                            <div class="file-name" id="formSpreadsheetName"></div>
+                            <div class="file-id" id="formSpreadsheetIdDisplay"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dateSpreadsheetId">Available Dates Spreadsheet *</label>
+                        <div class="input-container">
+                            <input type="text" id="dateSpreadsheetId" name="dateSpreadsheetId" required 
+                                   placeholder="Enter spreadsheet ID">
+                        </div>
+                        <div class="help-text">
+                            The Google Sheet containing available interview time slots and dates.
+                        </div>
+                        <div id="dateSpreadsheetSelected" class="selected-file" style="display: none;">
+                            <div class="file-name" id="dateSpreadsheetName"></div>
+                            <div class="file-id" id="dateSpreadsheetIdDisplay"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="supervisorSpreadsheetId">Mothersheet w. Supervisor Information *</label>
+                        <div class="input-container">
+                            <input type="text" id="supervisorSpreadsheetId" name="supervisorSpreadsheetId" required 
+                                   placeholder="Enter spreadsheet ID">
+                        </div>
+                        <div class="help-text">
+                            The Google Sheet containing supervisor information and availability.
+                        </div>
+                        <div id="supervisorSpreadsheetSelected" class="selected-file" style="display: none;">
+                            <div class="file-name" id="supervisorSpreadsheetName"></div>
+                            <div class="file-id" id="supervisorSpreadsheetIdDisplay"></div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">📅 Google Calendar Configuration</h2>
+                    
+                    <div class="form-group">
+                        <label for="calendarId">Calendar ID *</label>
+                        <div class="input-container">
+                            <input type="text" id="calendarId" name="calendarId" required 
+                                   placeholder="Enter calendar ID or email address">
+                        </div>
+                        <div class="help-text">
+                            Enter your calendar ID or use your email address for the primary calendar.
+                        </div>
+                        <div id="calendarSelected" class="selected-file" style="display: none;">
+                            <div class="file-name" id="calendarName"></div>
+                            <div class="file-id" id="calendarIdDisplay"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">🚀 Run Interview Scheduler</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">🔄 Reset Form</button>
+                </div>
+            </form>
+
+            <div id="statusSection" class="status-section">
+                <div id="statusContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Form submission handler
+        document.getElementById('configForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            executeScheduler();
+        });
+
+
+
+        // Execute the pathway interview scheduler with current configuration
+        function executeScheduler() {
+            const formData = new FormData(document.getElementById('configForm'));
+            const config = {};
+            
+            for (let [key, value] of formData.entries()) {
+                config[key] = value.trim();
+            }
+
+            // Validate required fields
+            const requiredFields = ['formSpreadsheetId', 'dateSpreadsheetId', 'supervisorSpreadsheetId', 'calendarId'];
+            const missingFields = requiredFields.filter(field => !config[field]);
+            
+            if (missingFields.length > 0) {
+                showStatus(`❌ Please fill in the following required fields: ${missingFields.join(', ')}`, 'error');
+                return;
+            }
+
+            showStatus('🔄 Processing...', 'loading');
+
+            // Call the Google Apps Script server-side function
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    showStatus('✅ Completed!', 'success');
+                })
+                .withFailureHandler(function(error) {
+                    showStatus('❌ Error: ' + error.message, 'error');
+                })
+                .runPathwayInterviewScheduler(config);
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            const statusSection = document.getElementById('statusSection');
+            const statusContent = document.getElementById('statusContent');
+            
+            // Clear any existing classes first
+            statusContent.className = '';
+            
+            switch(type) {
+                case 'loading':
+                    statusContent.className = 'loading';
+                    statusContent.innerHTML = `<div class="spinner"></div><span>${message}</span>`;
+                    break;
+                case 'success':
+                    statusContent.className = 'success-message';
+                    statusContent.innerHTML = `<div style="white-space: pre-line;">${message}</div>`;
+                    break;
+                case 'error':
+                    statusContent.className = 'error-message';
+                    statusContent.innerHTML = `<div style="white-space: pre-line;">${message}</div>`;
+                    break;
+                case 'info':
+                    statusContent.className = '';
+                    statusContent.innerHTML = `<div style="background: #e7f3ff; border: 1px solid #4285f4; color: #1565c0; padding: 16px; border-radius: 8px; white-space: pre-line;">${message}</div>`;
+                    break;
+            }
+            
+            statusSection.classList.add('show');
+            statusSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('configForm').reset();
+            document.getElementById('statusSection').classList.remove('show');
+            
+            // Hide all selected file displays
+            const selectedDivs = document.querySelectorAll('[id$="Selected"]');
+            selectedDivs.forEach(div => div.style.display = 'none');
+        }
+    </script>
+</body>
+</html>

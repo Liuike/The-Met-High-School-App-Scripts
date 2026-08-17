@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 20px;
+        background: #f5f5f5;
+        font-size: 14px;
+      }
+      
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      }
+      
+      h1 {
+        color: #2c3e50;
+        margin-bottom: 10px;
+        font-size: 24px;
+      }
+      
+      .subtitle {
+        color: #7f8c8d;
+        margin-bottom: 20px;
+        font-size: 14px;
+      }
+      
+      .nav-link {
+        display: inline-block;
+        padding: 8px 16px;
+        background: #95a5a6;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 13px;
+        margin-bottom: 20px;
+      }
+      
+      .mode-toggle {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 25px;
+      }
+      
+      .mode-btn {
+        flex: 1;
+        padding: 12px;
+        border: 2px solid #ddd;
+        background: white;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+        font-size: 14px;
+      }
+      
+      .mode-btn.active {
+        background: #3498db;
+        color: white;
+        border-color: #3498db;
+      }
+      
+      .section {
+        margin-bottom: 25px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #3498db;
+      }
+      
+      .section h3 {
+        margin-bottom: 15px;
+        color: #2c3e50;
+        font-size: 16px;
+      }
+      
+      .form-group {
+        margin-bottom: 15px;
+      }
+      
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #34495e;
+        font-size: 13px;
+      }
+      
+      select, input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        font-family: inherit;
+      }
+      
+      select:focus, input:focus {
+        outline: none;
+        border-color: #3498db;
+      }
+      
+      .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+      }
+      
+      .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+      }
+      
+      button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      
+      .btn-primary {
+        background: #3498db;
+        color: white;
+      }
+      
+      .btn-primary:hover {
+        background: #2980b9;
+      }
+      
+      .btn-secondary {
+        background: #95a5a6;
+        color: white;
+      }
+      
+      .btn-success {
+        background: #27ae60;
+        color: white;
+      }
+      
+      .btn-success:hover {
+        background: #229954;
+      }
+      
+      .table-container {
+        max-height: 500px;
+        overflow-y: auto;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        margin-top: 20px;
+      }
+      
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      
+      th {
+        background: #34495e;
+        color: white;
+        padding: 12px 10px;
+        text-align: left;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        font-size: 13px;
+      }
+      
+      td {
+        padding: 10px;
+        border-bottom: 1px solid #ecf0f1;
+      }
+      
+      tr:hover {
+        background: #f8f9fa;
+      }
+      
+      td input {
+        padding: 6px 8px;
+        font-size: 13px;
+      }
+      
+      td input[type="checkbox"] {
+        width: auto;
+        cursor: pointer;
+      }
+      
+      .message {
+        padding: 12px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        display: none;
+      }
+      
+      .message.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+      
+      .message.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+      
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #7f8c8d;
+      }
+      
+      .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #3498db;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 20px auto;
+      }
+      
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      
+      .hidden {
+        display: none;
+      }
+      
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      
+      .skills-count {
+        color: #7f8c8d;
+        font-size: 13px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Update Vet Standards</h1>
+      <p class="subtitle">Manage Student Progress and Skills</p>
+      
+      <div id="message" class="message"></div>
+      
+      <!-- Mode Toggle -->
+      <div class="mode-toggle">
+        <button class="mode-btn active" onclick="setMode('existing')">Update Existing Student</button>
+        <button class="mode-btn" onclick="setMode('new')">Add New Student</button>
+      </div>
+      
+      <!-- New Student Section -->
+      <div id="newStudentSection" class="section hidden">
+        <h3>Create New Student</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" id="newFirstName" placeholder="Enter first name">
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" id="newLastName" placeholder="Enter last name">
+          </div>
+          <div class="form-group">
+            <label>Grade Year</label>
+            <input type="text" id="newGradeYear" placeholder="e.g., 10">
+          </div>
+        </div>
+        <button class="btn-success" onclick="createNewStudent()">Create Student</button>
+      </div>
+      
+      <!-- Existing Student Section -->
+      <div id="existingStudentSection" class="section">
+        <h3>Select Student</h3>
+        <div class="form-group">
+          <label>Student</label>
+          <select id="studentSelect" onchange="loadStudentData()">
+            <option value="">-- Select a student --</option>
+          </select>
+        </div>
+      </div>
+      
+      <!-- Filters Section -->
+      <div id="filtersSection" class="section hidden">
+        <h3>Filter Skills</h3>
+        <div class="filter-grid">
+          <div class="form-group">
+            <label>Topic</label>
+            <select id="topicFilter" onchange="applyFilters()">
+              <option value="">-- All Topics --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Skill Name (contains)</label>
+            <input type="text" id="skillNameFilter" placeholder="Search skill name..." oninput="applyFilters()">
+          </div>
+          <div class="form-group">
+            <label>Source</label>
+            <select id="sourceFilter" onchange="applyFilters()">
+              <option value="">-- All Sources --</option>
+            </select>
+          </div>
+        </div>
+        <p class="skills-count" id="skillsCount"></p>
+      </div>
+      
+      <!-- Skills Table -->
+      <div id="skillsSection" class="hidden">
+        <div class="table-container">
+          <table id="skillsTable">
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Skill</th>
+                <th>Sources</th>
+                <th>Level/Mastery</th>
+                <th>HC</th>
+                <th>CC</th>
+                <th>OL</th>
+                <th>IL</th>
+                <th>LTI</th>
+              </tr>
+            </thead>
+            <tbody id="skillsTableBody">
+            </tbody>
+          </table>
+        </div>
+        
+        <div class="button-group">
+          <button class="btn-success" onclick="saveAllChanges()">Save All Changes</button>
+          <button class="btn-secondary" onclick="resetForm()">Reset</button>
+        </div>
+      </div>
+      
+      <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <p>Loading data...</p>
+      </div>
+    </div>
+    
+    <script>
+      let currentMode = 'existing';
+      let allStudents = [];
+      let allSkills = [];
+      let currentStudentId = null;
+      let currentStudentData = [];
+      let filteredSkills = [];
+      let pendingChanges = new Map();
+      
+      window.addEventListener('load', function() {
+        loadInitialData();
+      });
+      
+      function loadInitialData() {
+        showLoading(true);
+        google.script.run
+          .withSuccessHandler(function(data) {
+            allStudents = data.students;
+            allSkills = data.skills;
+            populateStudentDropdown();
+            populateFilters();
+            showLoading(false);
+          })
+          .withFailureHandler(function(error) {
+            showMessage('Error loading data: ' + error, 'error');
+            showLoading(false);
+          })
+          .loadAllData();
+      }
+      
+      function setMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        if (mode === 'new') {
+          document.getElementById('newStudentSection').classList.remove('hidden');
+          document.getElementById('existingStudentSection').classList.add('hidden');
+          document.getElementById('filtersSection').classList.add('hidden');
+          document.getElementById('skillsSection').classList.add('hidden');
+        } else {
+          document.getElementById('newStudentSection').classList.add('hidden');
+          document.getElementById('existingStudentSection').classList.remove('hidden');
+          if (currentStudentId) {
+            document.getElementById('filtersSection').classList.remove('hidden');
+            document.getElementById('skillsSection').classList.remove('hidden');
+          }
+        }
+      }
+      
+      function createNewStudent() {
+        const firstName = document.getElementById('newFirstName').value.trim();
+        const lastName = document.getElementById('newLastName').value.trim();
+        const gradeYear = document.getElementById('newGradeYear').value.trim();
+        
+        if (!firstName || !lastName) {
+          showMessage('Please enter first and last name', 'error');
+          return;
+        }
+        
+        showLoading(true);
+        google.script.run
+          .withSuccessHandler(function(result) {
+            showMessage('Student created and skills initialized!', 'success');
+            loadInitialData();
+            document.getElementById('newFirstName').value = '';
+            document.getElementById('newLastName').value = '';
+            document.getElementById('newGradeYear').value = '';
+            
+            setTimeout(function() {
+              document.querySelectorAll('.mode-btn')[0].click();
+              document.getElementById('studentSelect').value = result.student.id;
+              loadStudentData();
+            }, 500);
+          })
+          .withFailureHandler(function(error) {
+            showMessage('Error creating student: ' + error, 'error');
+            showLoading(false);
+          })
+          .createStudentAndInitialize(firstName, lastName, gradeYear);
+      }
+      
+      function populateStudentDropdown() {
+        const select = document.getElementById('studentSelect');
+        select.innerHTML = '<option value="">-- Select a student --</option>';
+        
+        allStudents.forEach(student => {
+          const option = document.createElement('option');
+          option.value = student.id;
+          option.textContent = `${student.fullName} (Grade ${student.gradeYear})`;
+          select.appendChild(option);
+        });
+      }
+      
+      function populateFilters() {
+        const topics = [...new Set(allSkills.map(s => s.topic).filter(t => t))].sort();
+        const topicSelect = document.getElementById('topicFilter');
+        topicSelect.innerHTML = '<option value="">-- All Topics --</option>';
+        topics.forEach(topic => {
+          topicSelect.innerHTML += `<option value="${topic}">${topic}</option>`;
+        });
+        
+        const sourcesSet = new Set();
+        allSkills.forEach(skill => {
+          if (skill.sources) {
+            skill.sources.split(',').forEach(src => sourcesSet.add(src.trim()));
+          }
+        });
+        const sources = Array.from(sourcesSet).sort();
+        const sourceSelect = document.getElementById('sourceFilter');
+        sourceSelect.innerHTML = '<option value="">-- All Sources --</option>';
+        sources.forEach(source => {
+          sourceSelect.innerHTML += `<option value="${source}">${source}</option>`;
+        });
+      }
+      
+      function loadStudentData() {
+        const studentId = parseInt(document.getElementById('studentSelect').value);
+        if (!studentId) {
+          document.getElementById('filtersSection').classList.add('hidden');
+          document.getElementById('skillsSection').classList.add('hidden');
+          return;
+        }
+        
+        currentStudentId = studentId;
+        pendingChanges.clear();
+        
+        showLoading(true);
+        google.script.run
+          .withSuccessHandler(function(data) {
+            currentStudentData = data;
+            applyFilters();
+            document.getElementById('filtersSection').classList.remove('hidden');
+            document.getElementById('skillsSection').classList.remove('hidden');
+            showLoading(false);
+          })
+          .withFailureHandler(function(error) {
+            showMessage('Error loading student data: ' + error, 'error');
+            showLoading(false);
+          })
+          .getStudentSkillData(studentId);
+      }
+      
+      function applyFilters() {
+        const topicFilter = document.getElementById('topicFilter').value;
+        const nameFilter = document.getElementById('skillNameFilter').value.toLowerCase();
+        const sourceFilter = document.getElementById('sourceFilter').value;
+        
+        filteredSkills = currentStudentData.filter(skill => {
+          if (topicFilter && skill.topic !== topicFilter) return false;
+          if (nameFilter && !skill.skill.toLowerCase().includes(nameFilter)) return false;
+          if (sourceFilter && !skill.sources.includes(sourceFilter)) return false;
+          return true;
+        });
+        
+        renderSkillsTable();
+        updateSkillsCount();
+      }
+      
+      function renderSkillsTable() {
+        const tbody = document.getElementById('skillsTableBody');
+        tbody.innerHTML = '';
+        
+        filteredSkills.forEach(skill => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${skill.topic}</td>
+            <td>${skill.skill}</td>
+            <td style="font-size: 11px;">${skill.sources}</td>
+            <td>
+              <select onchange="trackChange(${skill.rowIndex}, 'level', this.value)">
+                <option value="" ${!skill.level ? 'selected' : ''}>-- Select --</option>
+                <option value="Not started" ${skill.level === 'Not started' ? 'selected' : ''}>Not started</option>
+                <option value="Introductory" ${skill.level === 'Introductory' ? 'selected' : ''}>Introductory</option>
+                <option value="Practice" ${skill.level === 'Practice' ? 'selected' : ''}>Practice</option>
+                <option value="Mastery" ${skill.level === 'Mastery' ? 'selected' : ''}>Mastery</option>
+              </select>
+            </td>
+            <td><input type="checkbox" ${skill.hc ? 'checked' : ''} onchange="trackChange(${skill.rowIndex}, 'hc', this.checked)"></td>
+            <td><input type="checkbox" ${skill.cc ? 'checked' : ''} onchange="trackChange(${skill.rowIndex}, 'cc', this.checked)"></td>
+            <td><input type="checkbox" ${skill.ol ? 'checked' : ''} onchange="trackChange(${skill.rowIndex}, 'ol', this.checked)"></td>
+            <td><input type="checkbox" ${skill.il ? 'checked' : ''} onchange="trackChange(${skill.rowIndex}, 'il', this.checked)"></td>
+            <td><input type="checkbox" ${skill.lti ? 'checked' : ''} onchange="trackChange(${skill.rowIndex}, 'lti', this.checked)"></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+      
+      function trackChange(rowIndex, field, value) {
+        if (!pendingChanges.has(rowIndex)) {
+          pendingChanges.set(rowIndex, {});
+        }
+        pendingChanges.get(rowIndex)[field] = value;
+        updateSkillsCount();
+      }
+      
+      function saveAllChanges() {
+        if (pendingChanges.size === 0) {
+          showMessage('No changes to save', 'error');
+          return;
+        }
+        
+        const updates = [];
+        pendingChanges.forEach((changes, rowIndex) => {
+          updates.push({ rowIndex: rowIndex, updates: changes });
+        });
+        
+        showLoading(true);
+        google.script.run
+          .withSuccessHandler(function(success) {
+            showLoading(false);
+            if (success) {
+              showMessage(`Successfully updated ${updates.length} skill(s)!`, 'success');
+              pendingChanges.clear();
+              loadStudentData();
+            } else {
+              showMessage('Failed to save changes', 'error');
+            }
+          })
+          .withFailureHandler(function(error) {
+            showLoading(false);
+            showMessage('Error saving: ' + error, 'error');
+          })
+          .batchUpdateStudentSkillRecords(updates);
+      }
+      
+      function updateSkillsCount() {
+        const total = currentStudentData.length;
+        const filtered = filteredSkills.length;
+        const pending = pendingChanges.size;
+        document.getElementById('skillsCount').textContent = 
+          `Showing ${filtered} of ${total} skills${pending > 0 ? ' • ' + pending + ' unsaved changes' : ''}`;
+      }
+      
+      function resetForm() {
+        pendingChanges.clear();
+        loadStudentData();
+      }
+      
+      function showMessage(text, type) {
+        const messageDiv = document.getElementById('message');
+        messageDiv.textContent = text;
+        messageDiv.className = 'message ' + type;
+        messageDiv.style.display = 'block';
+        setTimeout(() => messageDiv.style.display = 'none', 5000);
+      }
+      
+      function showLoading(show) {
+        document.getElementById('loading').classList.toggle('hidden', !show);
+      }
+      
+      function navigateTo(page) {
+        const baseUrl = window.location.origin + window.location.pathname;
+        window.location.href = baseUrl + '?page=' + page;
+      }
+    </script>
+  </body>
+</html>

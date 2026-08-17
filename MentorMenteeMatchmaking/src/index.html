@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentor-Mentee Matching</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+      background: #f9744b;
+      min-height: 100vh;
+      padding: 30px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: #ededed;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      max-width: 900px;
+      width: 100%;
+      padding: 48px;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      color: #102937;
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 2.25em;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #124d54;
+      margin-bottom: 40px;
+      font-size: 1em;
+      font-weight: 400;
+    }
+
+    .input-section {
+      margin-bottom: 24px;
+      background: #e1d9cf;
+      padding: 32px;
+      border-radius: 12px;
+      border: 1px solid #d5cec4;
+    }
+
+    .input-group {
+      margin-bottom: 24px;
+    }
+
+    .input-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      color: #102937;
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 0.9em;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #d5cec4;
+      border-radius: 10px;
+      font-size: 1em;
+      transition: all 0.3s ease;
+      background: white;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #124d54;
+      box-shadow: 0 0 0 3px rgba(18, 77, 84, 0.1);
+    }
+
+    .help-text {
+      font-size: 0.85em;
+      color: #124d54;
+      margin-top: 8px;
+      font-weight: 400;
+    }
+
+    button {
+      background: #124d54;
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 10px;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 14px rgba(18, 77, 84, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(18, 77, 84, 0.4);
+      background: #0f3d44;
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      background: #cbd5e0;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    #loading {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .spinner {
+      border: 4px solid #e1d9cf;
+      border-top: 4px solid #124d54;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    #results {
+      margin-top: 32px;
+      display: none;
+    }
+
+    .results-header {
+      background: #124d54;
+      color: white;
+      padding: 20px 24px;
+      border-radius: 12px 12px 0 0;
+      font-weight: 600;
+      font-size: 1.1em;
+      letter-spacing: 0.3px;
+    }
+
+    .results-content {
+      border: 2px solid #d5cec4;
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      padding: 24px;
+      max-height: 600px;
+      overflow-y: auto;
+      background: #e1d9cf;
+    }
+
+    .match-card {
+      background: white;
+      border-left: 4px solid #124d54;
+      padding: 20px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .match-card:hover {
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(18, 77, 84, 0.15);
+    }
+
+    .match-header {
+      font-weight: 600;
+      color: #102937;
+      margin-bottom: 12px;
+      font-size: 1.1em;
+    }
+
+    .person-info {
+      color: #124d54;
+      margin-bottom: 8px;
+      padding-left: 0;
+      font-size: 0.95em;
+    }
+
+    .time-slots {
+      margin-top: 16px;
+      padding-left: 0;
+    }
+
+    .time-slot {
+      background: #ededed;
+      padding: 10px 14px;
+      margin: 8px 0;
+      border-radius: 8px;
+      color: #102937;
+      display: flex;
+      align-items: center;
+      font-size: 0.9em;
+    }
+
+    .no-matches {
+      text-align: center;
+      padding: 60px 20px;
+      color: #124d54;
+    }
+
+    .no-matches-icon {
+      font-size: 3.5em;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .error {
+      background: #fff5f5;
+      border: 2px solid #feb2b2;
+      color: #c53030;
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #d5cec4;
+      border-radius: 10px;
+      font-size: 1em;
+      transition: all 0.3s ease;
+      background: white;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #124d54;
+      box-shadow: 0 0 0 3px rgba(18, 77, 84, 0.1);
+    }
+
+    .mentor-card {
+      background: white;
+      border-left: 4px solid #124d54;
+      padding: 20px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .mentor-card:hover {
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(18, 77, 84, 0.15);
+    }
+
+    .mentor-header {
+      font-weight: 600;
+      color: #102937;
+      margin-bottom: 12px;
+      font-size: 1.1em;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid #d5cec4;
+      overflow-x: auto;
+    }
+
+    .tab {
+      padding: 14px 24px;
+      background: transparent;
+      color: #124d54;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      width: auto;
+      white-space: nowrap;
+      font-size: 0.95em;
+    }
+
+    .tab:hover {
+      color: #102937;
+      background: #e1d9cf;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .tab.active {
+      color: #124d54;
+      border-bottom-color: #124d54;
+      background: transparent;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Mentor-Mentee Matching</h1>
+    <p class="subtitle">Find matching time slots between mentors and mentees</p>
+
+    <!-- Mode Selection -->
+    <div id="modeSelection" class="input-section">
+      <label>Select Mentoring Type</label>
+      <div style="display: flex; gap: 12px; margin-bottom: 0;">
+        <button onclick="selectMode('inSchool')" id="inSchoolModeBtn" style="flex: 1; background: #124d54; box-shadow: 0 4px 14px rgba(18, 77, 84, 0.3);">
+          In-School Mentoring
+        </button>
+        <button onclick="selectMode('outOfSchool')" id="outOfSchoolModeBtn" style="flex: 1; background: #cbd5e0; box-shadow: none; color: #102937;">
+          Out-of-School Mentoring
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 1: Enter Spreadsheet IDs (In-School) -->
+    <div id="spreadsheetSection" style="display: none;" class="input-section">
+      <p style="background: #e1d9cf; padding: 16px; border-radius: 10px; margin-bottom: 24px; font-size: 0.9em; color: #102937; border-left: 4px solid #124d54;">
+        <strong>Default spreadsheet IDs are pre-filled below.</strong><br>
+        You can use these defaults or replace them with your own spreadsheet IDs.
+      </p>
+      
+      <div class="input-group">
+        <label for="mentorSpreadsheetId">Mentor Spreadsheet ID</label>
+        <input 
+          type="text" 
+          id="mentorSpreadsheetId" 
+          value=""
+          placeholder="Enter the mentor spreadsheet ID">
+        <p class="help-text">Find this in the spreadsheet URL after /d/</p>
+      </div>
+
+      <div class="input-group">
+        <label for="menteeSpreadsheetId">Mentee Spreadsheet ID</label>
+        <input 
+          type="text" 
+          id="menteeSpreadsheetId" 
+          value=""
+          placeholder="Enter the mentee spreadsheet ID">
+        <p class="help-text">Find this in the spreadsheet URL after /d/</p>
+      </div>
+
+      <div class="input-group">
+        <label for="advisorSpreadsheetId">Advisor Spreadsheet ID</label>
+        <input 
+          type="text" 
+          id="advisorSpreadsheetId" 
+          value=""
+          placeholder="Enter the advisor spreadsheet ID">
+        <p class="help-text">Find this in the spreadsheet URL after /d/</p>
+      </div>
+
+      <div class="input-group">
+        <label for="schoolYearSelect">School Year</label>
+        <select id="schoolYearSelect">
+          <!-- Options will be populated by JavaScript -->
+        </select>
+        <p class="help-text">Select the school year for matching (defaults to current year)</p>
+      </div>
+
+      <button onclick="loadData()" id="loadDataBtn">Continue</button>
+    </div>
+
+    <!-- Step 1: Enter Spreadsheet IDs (Out-of-School) -->
+    <div id="outOfSchoolSpreadsheetSection" style="display: none;" class="input-section">
+      <p style="background: #e1d9cf; padding: 16px; border-radius: 10px; margin-bottom: 24px; font-size: 0.9em; color: #102937; border-left: 4px solid #124d54;">
+        <strong>Enter spreadsheet IDs for out-of-school mentoring.</strong><br>
+        Out-of-school mentors and mentees are matched based on subject areas and time availability.
+      </p>
+      
+      <div class="input-group">
+        <label for="outOfSchoolMentorSpreadsheetId">Out-of-School Mentor Spreadsheet ID</label>
+        <input 
+          type="text" 
+          id="outOfSchoolMentorSpreadsheetId" 
+          value=""
+          placeholder="Enter the out-of-school mentor spreadsheet ID">
+        <p class="help-text">Find this in the spreadsheet URL after /d/</p>
+      </div>
+
+      <div class="input-group">
+        <label for="outOfSchoolMenteeSpreadsheetId">Out-of-School Mentee Spreadsheet ID</label>
+        <input 
+          type="text" 
+          id="outOfSchoolMenteeSpreadsheetId" 
+          value=""
+          placeholder="Enter the out-of-school mentee spreadsheet ID">
+        <p class="help-text">Find this in the spreadsheet URL after /d/</p>
+      </div>
+
+      <div class="input-group">
+        <label for="outOfSchoolSchoolYearSelect">School Year</label>
+        <select id="outOfSchoolSchoolYearSelect">
+          <!-- Options will be populated by JavaScript -->
+        </select>
+        <p class="help-text">Select the school year for matching (defaults to current year)</p>
+      </div>
+
+      <button onclick="loadOutOfSchoolData()" id="loadOutOfSchoolDataBtn">Continue</button>
+    </div>
+
+    <!-- Step 2: Tabs for different search options (In-School) -->
+    <div id="searchSection" style="display: none;">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('all')">All Matches</button>
+        <button class="tab" onclick="switchTab('oneOnOne')">One-on-One</button>
+        <button class="tab" onclick="switchTab('classroom')">Classroom Support</button>
+        <button class="tab" onclick="switchTab('searchPerson')">Search by Name</button>
+      </div>
+
+      <!-- Tab: All Matches -->
+      <div id="allTab" class="tab-content active">
+        <div class="input-section">
+          <p style="color: #124d54; margin-bottom: 20px; text-align: center;">
+            Find all matches across both One-on-One and Classroom Academic Support
+          </p>
+          <button onclick="findAllMatches()" id="findAllBtn">Find All Matches</button>
+        </div>
+      </div>
+
+      <!-- Tab: One-on-One Only -->
+      <div id="oneOnOneTab" class="tab-content">
+        <div class="input-section">
+          <p style="color: #124d54; margin-bottom: 20px; text-align: center;">
+            Find matches between One-on-One mentors and mentees only
+          </p>
+          <button onclick="findOneOnOneMatches()" id="findOneOnOneBtn">Find One-on-One Matches</button>
+        </div>
+      </div>
+
+      <!-- Tab: Classroom Support Only -->
+      <div id="classroomTab" class="tab-content">
+        <div class="input-section">
+          <p style="color: #124d54; margin-bottom: 20px; text-align: center;">
+            Find matches between Classroom Academic Support mentors and advisors only
+          </p>
+          <button onclick="findClassroomMatches()" id="findClassroomBtn">Find Classroom Matches</button>
+        </div>
+      </div>
+
+      <!-- Tab: Search by Person -->
+      <div id="searchPersonTab" class="tab-content">
+        <div class="input-section">
+          <div class="input-group">
+            <label>Select Person Type</label>
+            <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+              <button onclick="switchPersonType('mentee')" id="menteeTypeBtn" style="flex: 1; background: #124d54; box-shadow: 0 4px 14px rgba(18, 77, 84, 0.3);">
+                Mentee
+              </button>
+              <button onclick="switchPersonType('advisor')" id="advisorTypeBtn" style="flex: 1; background: #cbd5e0; box-shadow: none;">
+                Advisor
+              </button>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="personSelect" id="personLabel">Select Mentee</label>
+            <select id="personSelect">
+              <option value="">-- Select a mentee --</option>
+            </select>
+          </div>
+
+          <button onclick="searchByPerson()" id="searchPersonBtn">Find Matching Mentors</button>
+        </div>
+      </div>
+
+      <button onclick="resetToStart()" style="background: #102937; margin-top: 20px; box-shadow: 0 4px 14px rgba(16, 41, 55, 0.3);">
+        ← Back to Spreadsheet IDs
+      </button>
+    </div>
+
+    <!-- Step 2: Tabs for different search options (Out-of-School) -->
+    <div id="outOfSchoolSearchSection" style="display: none;">
+      <div class="tabs">
+        <button class="tab active" onclick="switchOutOfSchoolTab('all')">All Matches</button>
+        <button class="tab" onclick="switchOutOfSchoolTab('searchMentee')">Search by Mentee</button>
+      </div>
+
+      <!-- Tab: All Matches -->
+      <div id="outOfSchoolAllTab" class="tab-content active">
+        <div class="input-section">
+          <p style="color: #124d54; margin-bottom: 20px; text-align: center;">
+            Find all out-of-school mentor-mentee matches based on subject areas and time availability
+          </p>
+          <button onclick="findAllOutOfSchoolMatches()" id="findAllOutOfSchoolBtn">Find All Matches</button>
+        </div>
+      </div>
+
+      <!-- Tab: Search by Mentee -->
+      <div id="outOfSchoolSearchMenteeTab" class="tab-content">
+        <div class="input-section">
+          <div class="input-group">
+            <label for="outOfSchoolMenteeSelect">Select Mentee</label>
+            <select id="outOfSchoolMenteeSelect">
+              <option value="">-- Select a mentee --</option>
+            </select>
+          </div>
+
+          <button onclick="searchOutOfSchoolByMentee()" id="searchOutOfSchoolMenteeBtn">Find Matching Mentors</button>
+        </div>
+      </div>
+
+      <button onclick="resetToStart()" style="background: #102937; margin-top: 20px; box-shadow: 0 4px 14px rgba(16, 41, 55, 0.3);">
+        ← Back to Spreadsheet IDs
+      </button>
+    </div>
+
+    <div id="loading">
+      <div class="spinner"></div>
+      <p style="color: #124d54; font-weight: 500;">Finding matches...</p>
+    </div>
+
+    <div id="results">
+      <div class="results-header">
+        Matching Results
+      </div>
+      <div class="results-content" id="resultsContent">
+        <!-- Results will be inserted here -->
+      </div>
+      <div style="margin-top: 20px; text-align: right;" id="resultsActions">
+        <button onclick="resetToStart()" id="resultsBackBtn" style="background: #102937; width: auto; padding: 12px 24px; display: none; box-shadow: 0 4px 14px rgba(16, 41, 55, 0.3);">
+          ← Back to Spreadsheet IDs
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let mentorSpreadsheetId = '';
+    let menteeSpreadsheetId = '';
+    let advisorSpreadsheetId = '';
+    let menteesData = [];
+    let advisorsData = [];
+    let currentPersonType = 'mentee';
+    let selectedSchoolYear = '';
+    let currentMode = 'inSchool'; // 'inSchool' or 'outOfSchool'
+    let outOfSchoolMentorSpreadsheetId = '';
+    let outOfSchoolMenteeSpreadsheetId = '';
+    let outOfSchoolMenteesData = [];
+    let outOfSchoolSelectedSchoolYear = '';
+
+    // Initialize school year dropdown on page load
+    window.onload = function() {
+      populateSchoolYearDropdown();
+      populateOutOfSchoolSchoolYearDropdown();
+      selectMode('inSchool'); // Start with in-school mode selected
+    };
+
+    function selectMode(mode) {
+      currentMode = mode;
+      
+      // Update button styles
+      if (mode === 'inSchool') {
+        document.getElementById('inSchoolModeBtn').style.background = '#124d54';
+        document.getElementById('inSchoolModeBtn').style.boxShadow = '0 4px 14px rgba(18, 77, 84, 0.3)';
+        document.getElementById('inSchoolModeBtn').style.color = 'white';
+        document.getElementById('outOfSchoolModeBtn').style.background = '#cbd5e0';
+        document.getElementById('outOfSchoolModeBtn').style.boxShadow = 'none';
+        document.getElementById('outOfSchoolModeBtn').style.color = '#102937';
+        
+        // Show in-school section
+        document.getElementById('spreadsheetSection').style.display = 'block';
+        document.getElementById('outOfSchoolSpreadsheetSection').style.display = 'none';
+        document.getElementById('searchSection').style.display = 'none';
+        document.getElementById('outOfSchoolSearchSection').style.display = 'none';
+      } else {
+        document.getElementById('inSchoolModeBtn').style.background = '#cbd5e0';
+        document.getElementById('inSchoolModeBtn').style.boxShadow = 'none';
+        document.getElementById('inSchoolModeBtn').style.color = '#102937';
+        document.getElementById('outOfSchoolModeBtn').style.background = '#124d54';
+        document.getElementById('outOfSchoolModeBtn').style.boxShadow = '0 4px 14px rgba(18, 77, 84, 0.3)';
+        document.getElementById('outOfSchoolModeBtn').style.color = 'white';
+        
+        // Show out-of-school section
+        document.getElementById('spreadsheetSection').style.display = 'none';
+        document.getElementById('outOfSchoolSpreadsheetSection').style.display = 'block';
+        document.getElementById('searchSection').style.display = 'none';
+        document.getElementById('outOfSchoolSearchSection').style.display = 'none';
+      }
+      
+      // Hide results
+      document.getElementById('results').style.display = 'none';
+    }
+
+    function populateOutOfSchoolSchoolYearDropdown() {
+      // Get current school year from server
+      google.script.run
+        .withSuccessHandler(function(currentYear) {
+          const select = document.getElementById('outOfSchoolSchoolYearSelect');
+          const currentYearInt = parseInt(currentYear.split('-')[0]);
+          
+          // Generate options for current year ±2 years
+          for (let i = currentYearInt + 2; i >= currentYearInt - 2; i--) {
+            const option = document.createElement('option');
+            const yearStr = `${i}-${i + 1}`;
+            option.value = yearStr;
+            option.textContent = yearStr;
+            
+            // Set current year as default
+            if (yearStr === currentYear) {
+              option.selected = true;
+              option.textContent += ' (Current)';
+            }
+            
+            select.appendChild(option);
+          }
+          
+          outOfSchoolSelectedSchoolYear = currentYear;
+        })
+        .withFailureHandler(function(error) {
+          console.error('Failed to get current school year:', error);
+          // Fallback: create dropdown with current date logic
+          const now = new Date();
+          const year = now.getFullYear();
+          const month = now.getMonth();
+          const currentYear = month >= 6 ? `${year}-${year + 1}` : `${year - 1}-${year}`;
+          
+          const select = document.getElementById('outOfSchoolSchoolYearSelect');
+          const currentYearInt = parseInt(currentYear.split('-')[0]);
+          
+          for (let i = currentYearInt + 2; i >= currentYearInt - 2; i--) {
+            const option = document.createElement('option');
+            const yearStr = `${i}-${i + 1}`;
+            option.value = yearStr;
+            option.textContent = yearStr;
+            
+            if (yearStr === currentYear) {
+              option.selected = true;
+              option.textContent += ' (Current)';
+            }
+            
+            select.appendChild(option);
+          }
+          
+          outOfSchoolSelectedSchoolYear = currentYear;
+        })
+        .getCurrentSchoolYear();
+    }
+
+    function populateSchoolYearDropdown() {
+      // Get current school year from server
+      google.script.run
+        .withSuccessHandler(function(currentYear) {
+          const select = document.getElementById('schoolYearSelect');
+          const currentYearInt = parseInt(currentYear.split('-')[0]);
+          
+          // Generate options for current year ±2 years
+          for (let i = currentYearInt + 2; i >= currentYearInt - 2; i--) {
+            const option = document.createElement('option');
+            const yearStr = `${i}-${i + 1}`;
+            option.value = yearStr;
+            option.textContent = yearStr;
+            
+            // Set current year as default
+            if (yearStr === currentYear) {
+              option.selected = true;
+              option.textContent += ' (Current)';
+            }
+            
+            select.appendChild(option);
+          }
+          
+          selectedSchoolYear = currentYear;
+        })
+        .withFailureHandler(function(error) {
+          console.error('Failed to get current school year:', error);
+          // Fallback: create dropdown with current date logic
+          const now = new Date();
+          const year = now.getFullYear();
+          const month = now.getMonth();
+          const currentYear = month >= 6 ? `${year}-${year + 1}` : `${year - 1}-${year}`;
+          
+          const select = document.getElementById('schoolYearSelect');
+          const currentYearInt = parseInt(currentYear.split('-')[0]);
+          
+          for (let i = currentYearInt + 2; i >= currentYearInt - 2; i--) {
+            const option = document.createElement('option');
+            const yearStr = `${i}-${i + 1}`;
+            option.value = yearStr;
+            option.textContent = yearStr;
+            
+            if (yearStr === currentYear) {
+              option.selected = true;
+              option.textContent += ' (Current)';
+            }
+            
+            select.appendChild(option);
+          }
+          
+          selectedSchoolYear = currentYear;
+        })
+        .getCurrentSchoolYear();
+    }
+
+    function loadData() {
+      mentorSpreadsheetId = document.getElementById('mentorSpreadsheetId').value.trim();
+      menteeSpreadsheetId = document.getElementById('menteeSpreadsheetId').value.trim();
+      advisorSpreadsheetId = document.getElementById('advisorSpreadsheetId').value.trim();
+      selectedSchoolYear = document.getElementById('schoolYearSelect').value;
+
+      if (!mentorSpreadsheetId || !menteeSpreadsheetId || !advisorSpreadsheetId) {
+        alert('Please enter all three spreadsheet IDs');
+        return;
+      }
+
+      // Show search section with tabs instead of immediately running
+      document.getElementById('loadDataBtn').disabled = true;
+      document.getElementById('spreadsheetSection').style.display = 'none';
+      document.getElementById('searchSection').style.display = 'block';
+      document.getElementById('results').style.display = 'none';
+      
+      // Load participant lists for search by person tab
+      loadParticipantLists();
+    }
+
+    function loadParticipantLists() {
+      google.script.run
+        .withSuccessHandler(function(data) {
+          console.log('Loaded participant data:', data);
+          menteesData = data.mentees || [];
+          advisorsData = data.advisors || [];
+          console.log('Mentees:', menteesData.length, 'Advisors:', advisorsData.length);
+          updatePersonSelect();
+        })
+        .withFailureHandler(function(error) {
+          console.error('Failed to load participant lists:', error);
+          alert('Failed to load participant lists: ' + error.message);
+        })
+        .loadParticipantLists(mentorSpreadsheetId, menteeSpreadsheetId, advisorSpreadsheetId, selectedSchoolYear);
+    }
+
+    function switchTab(tab) {
+      // Update tab buttons
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+
+      // Update tab content
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      if (tab === 'all') {
+        document.getElementById('allTab').classList.add('active');
+      } else if (tab === 'oneOnOne') {
+        document.getElementById('oneOnOneTab').classList.add('active');
+      } else if (tab === 'classroom') {
+        document.getElementById('classroomTab').classList.add('active');
+      } else if (tab === 'searchPerson') {
+        document.getElementById('searchPersonTab').classList.add('active');
+      }
+
+      // Hide results when switching tabs
+      document.getElementById('results').style.display = 'none';
+      toggleResultsBackButton(false);
+    }
+
+    function findAllMatches() {
+      document.getElementById('findAllBtn').disabled = true;
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('results').style.display = 'none';
+
+      google.script.run
+        .withSuccessHandler(displayResults)
+        .withFailureHandler(displayError)
+        .processMatching(mentorSpreadsheetId, menteeSpreadsheetId, advisorSpreadsheetId, selectedSchoolYear);
+    }
+
+    function findOneOnOneMatches() {
+      document.getElementById('findOneOnOneBtn').disabled = true;
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('results').style.display = 'none';
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          // Filter to only One-on-One matches
+          const filteredData = {
+            success: data.success,
+            matches: data.matches.filter(m => m.mentoringType === 'One-on-One')
+          };
+          displayResults(filteredData);
+          document.getElementById('findOneOnOneBtn').disabled = false;
+        })
+        .withFailureHandler(displayError)
+        .processMatching(mentorSpreadsheetId, menteeSpreadsheetId, advisorSpreadsheetId, selectedSchoolYear);
+    }
+
+    function findClassroomMatches() {
+      document.getElementById('findClassroomBtn').disabled = true;
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('results').style.display = 'none';
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          // Filter to only Classroom Academic Support matches
+          const filteredData = {
+            success: data.success,
+            matches: data.matches.filter(m => m.mentoringType === 'Classroom Academic Support')
+          };
+          displayResults(filteredData);
+          document.getElementById('findClassroomBtn').disabled = false;
+        })
+        .withFailureHandler(displayError)
+        .processMatching(mentorSpreadsheetId, menteeSpreadsheetId, advisorSpreadsheetId, selectedSchoolYear);
+    }
+
+    function switchPersonType(type) {
+      currentPersonType = type;
+      
+      // Update button styles
+      if (type === 'mentee') {
+        document.getElementById('menteeTypeBtn').style.background = '#124d54';
+        document.getElementById('menteeTypeBtn').style.boxShadow = '0 4px 14px rgba(18, 77, 84, 0.3)';
+        document.getElementById('advisorTypeBtn').style.background = '#cbd5e0';
+        document.getElementById('advisorTypeBtn').style.boxShadow = 'none';
+        document.getElementById('personLabel').textContent = 'Select Mentee';
+      } else {
+        document.getElementById('menteeTypeBtn').style.background = '#cbd5e0';
+        document.getElementById('menteeTypeBtn').style.boxShadow = 'none';
+        document.getElementById('advisorTypeBtn').style.background = '#124d54';
+        document.getElementById('advisorTypeBtn').style.boxShadow = '0 4px 14px rgba(18, 77, 84, 0.3)';
+        document.getElementById('personLabel').textContent = 'Select Advisor';
+      }
+      
+      updatePersonSelect();
+    }
+
+    function updatePersonSelect() {
+      const select = document.getElementById('personSelect');
+      if (!select) {
+        console.error('personSelect element not found');
+        return;
+      }
+      
+      select.innerHTML = '<option value="">-- Select a ' + currentPersonType + ' --</option>';
+      
+      const data = currentPersonType === 'mentee' ? menteesData : advisorsData;
+      console.log('Updating select with', data.length, currentPersonType + 's');
+      
+      data.forEach((person, index) => {
+        const option = document.createElement('option');
+        option.value = index;
+        // For advisors, just show the name (no advisor field needed)
+        // For mentees, show name and their advisor
+        if (currentPersonType === 'mentee') {
+          option.textContent = `${person.name} (Advisor: ${person.advisor})`;
+        } else {
+          option.textContent = person.name;
+        }
+        select.appendChild(option);
+      });
+    }
+
+    function searchByPerson() {
+      const selectedIndex = document.getElementById('personSelect').value;
+      
+      if (selectedIndex === '') {
+        alert(`Please select a ${currentPersonType}`);
+        return;
+      }
+
+      const selectedPerson = currentPersonType === 'mentee' 
+        ? menteesData[parseInt(selectedIndex)]
+        : advisorsData[parseInt(selectedIndex)];
+
+      document.getElementById('searchPersonBtn').disabled = true;
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('results').style.display = 'none';
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          displayPersonSearchResults(data);
+          document.getElementById('searchPersonBtn').disabled = false;
+        })
+        .withFailureHandler(displayError)
+        .searchMentorsForParticipant(mentorSpreadsheetId, selectedPerson, currentPersonType, selectedSchoolYear);
+    }
+
+    function displayPersonSearchResults(data) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('results').style.display = 'block';
+      toggleResultsBackButton(true);
+
+      const resultsContent = document.getElementById('resultsContent');
+      const participantLabel = data.participantType === 'Mentee' ? 'Mentee' : 'Advisor';
+      const mentoringType = data.participantType === 'Mentee' ? 'One-on-One' : 'Classroom Academic Support';
+      
+      if (data.matches.length === 0) {
+        resultsContent.innerHTML = `
+          <div class="no-matches">
+            <div class="no-matches-icon">🔍</div>
+            <h3 style="color: #102937; margin-bottom: 12px;">No Matching Mentors Found</h3>
+            <p style="color: #124d54;"><strong>${data.participantName}</strong> (${participantLabel}) does not have overlapping availability with any <strong>${mentoringType}</strong> mentors.</p>
+            <p style="margin-top: 16px; font-size: 0.9em; color: #124d54;">
+              This could mean:
+              <br>• No ${mentoringType} mentors are available
+              <br>• No time slots overlap within school hours (9:00 AM - 3:00 PM)
+              <br>• Overlaps are less than 15 minutes
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = `<p style="margin-bottom: 24px; font-weight: 600; color: #102937;">
+        Showing <strong style="color: #124d54;">${data.matches.length}</strong> <strong>${mentoringType}</strong> mentor(s) that match with ${participantLabel} <strong style="color: #102937;">${data.participantName}</strong>
+      </p>`;
+      
+      data.matches.forEach(match => {
+        const mentoringTypeBadge = match.mentoringType === 'One-on-One' 
+          ? '<span style="background: #124d54; color: white; padding: 4px 12px; border-radius: 6px; font-size: 0.8em; margin-left: 8px; font-weight: 600;">One-on-One</span>'
+          : '<span style="background: #102937; color: white; padding: 4px 12px; border-radius: 6px; font-size: 0.8em; margin-left: 8px; font-weight: 600;">Classroom</span>';
+        
+        html += `
+          <div class="mentor-card">
+            <div class="mentor-header">${match.mentorName} ${mentoringTypeBadge}</div>
+            <div class="person-info"><strong>Advisor:</strong> ${match.mentorAdvisor}</div>
+            <div class="time-slots">
+              <strong style="color: #102937;">Matching Times:</strong>
+              ${match.timeSlots.map(slot => `
+                <div class="time-slot">
+                  <strong>${slot.weekday}:</strong> ${slot.start} - ${slot.end}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      resultsContent.innerHTML = html;
+    }
+
+    function resetToStart() {
+      if (currentMode === 'inSchool') {
+        document.getElementById('modeSelection').style.display = 'block';
+        document.getElementById('spreadsheetSection').style.display = 'none';
+        document.getElementById('searchSection').style.display = 'none';
+        document.getElementById('results').style.display = 'none';
+        document.getElementById('loadDataBtn').disabled = false;
+        toggleResultsBackButton(false);
+        mentorSpreadsheetId = '';
+        menteeSpreadsheetId = '';
+        advisorSpreadsheetId = '';
+        menteesData = [];
+        advisorsData = [];
+        
+        // Re-enable all buttons
+        document.getElementById('findAllBtn').disabled = false;
+        document.getElementById('findOneOnOneBtn').disabled = false;
+        document.getElementById('findClassroomBtn').disabled = false;
+        document.getElementById('searchPersonBtn').disabled = false;
+      } else {
+        document.getElementById('modeSelection').style.display = 'block';
+        document.getElementById('outOfSchoolSpreadsheetSection').style.display = 'none';
+        document.getElementById('outOfSchoolSearchSection').style.display = 'none';
+        document.getElementById('results').style.display = 'none';
+        document.getElementById('loadOutOfSchoolDataBtn').disabled = false;
+        toggleResultsBackButton(false);
+        outOfSchoolMentorSpreadsheetId = '';
+        outOfSchoolMenteeSpreadsheetId = '';
+        outOfSchoolMenteesData = [];
+        
+        // Re-enable all buttons
+        document.getElementById('findAllOutOfSchoolBtn').disabled = false;
+        document.getElementById('searchOutOfSchoolMenteeBtn').disabled = false;
+      }
+    }
+
+    function loadOutOfSchoolData() {
+      outOfSchoolMentorSpreadsheetId = document.getElementById('outOfSchoolMentorSpreadsheetId').value.trim();
+      outOfSchoolMenteeSpreadsheetId = document.getElementById('outOfSchoolMenteeSpreadsheetId').value.trim();
+      outOfSchoolSelectedSchoolYear = document.getElementById('outOfSchoolSchoolYearSelect').value;
+
+      if (!outOfSchoolMentorSpreadsheetId || !outOfSchoolMenteeSpreadsheetId) {
+        alert('Please enter both spreadsheet IDs');
+        return;
+      }
+
+      // Show search section with tabs
+      document.getElementById('loadOutOfSchoolDataBtn').disabled = true;
+      document.getElementById('outOfSchoolSpreadsheetSection').style.display = 'none';
+      document.getElementById('outOfSchoolSearchSection').style.display = 'block';
+      document.getElementById('results').style.display = 'none';
+      
+      // Load mentee list for search tab
+      loadOutOfSchoolMenteeList();
+    }
+
+    function loadOutOfSchoolMenteeList() {
+      google.script.run
+        .withSuccessHandler(function(data) {
+          console.log('Loaded out-of-school mentee data:', data);
+          outOfSchoolMenteesData = data.mentees || [];
+          console.log('Out-of-school Mentees:', outOfSchoolMenteesData.length);
+          updateOutOfSchoolMenteeSelect();
+        })
+        .withFailureHandler(function(error) {
+          console.error('Failed to load out-of-school mentees:', error);
+          alert('Failed to load mentee list: ' + error.message);
+        })
+        .loadOutOfSchoolMentees(outOfSchoolMenteeSpreadsheetId, outOfSchoolSelectedSchoolYear);
+    }
+
+    function updateOutOfSchoolMenteeSelect() {
+      const select = document.getElementById('outOfSchoolMenteeSelect');
+      if (!select) {
+        console.error('outOfSchoolMenteeSelect element not found');
+        return;
+      }
+      
+      select.innerHTML = '<option value="">-- Select a mentee --</option>';
+      
+      outOfSchoolMenteesData.forEach((mentee, index) => {
+        const option = document.createElement('option');
+        option.value = index;
+        option.textContent = `${mentee.name} (Advisor: ${mentee.advisor}) - Seeking: ${mentee.seekingSubjects.join(', ')}`;
+        select.appendChild(option);
+      });
+    }
+
+    function switchOutOfSchoolTab(tab) {
+      // Update tab buttons
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+
+      // Update tab content
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      if (tab === 'all') {
+        document.getElementById('outOfSchoolAllTab').classList.add('active');
+      } else if (tab === 'searchMentee') {
+        document.getElementById('outOfSchoolSearchMenteeTab').classList.add('active');
+      }
+
+      // Hide results when switching tabs
+      document.getElementById('results').style.display = 'none';
+      toggleResultsBackButton(false);
+    }
+
+    function findAllOutOfSchoolMatches() {
+      document.getElementById('findAllOutOfSchoolBtn').disabled = true;
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('results').style.display = 'none';
+
+      google.script.run
+        .withSuccessHandler(displayOutOfSchoolResults)
+        .withFailureHandler(displayError)
+        .processOutOfSchoolMatching(outOfSchoolMentorSpreadsheetId, outOfSchoolMenteeSpreadsheetId, outOfSchoolSelectedSchoolYear);
+    }
+
+    function searchOutOfSchoolByMentee() {
+      const selectedIndex = document.getElementById('outOfSchoolMenteeSelect').value;
+      
+      if (selectedIndex === '') {
+        alert('Please select a mentee');
+        return;
+      }
+
+      const selectedMentee = outOfSchoolMenteesData[parseInt(selectedIndex)];
+
+      document.getElementById('searchOutOfSchoolMenteeBtn').disabled = true;
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('results').style.display = 'none';
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          displayOutOfSchoolPersonSearchResults(data);
+          document.getElementById('searchOutOfSchoolMenteeBtn').disabled = false;
+        })
+        .withFailureHandler(displayError)
+        .searchOutOfSchoolMentorsForMentee(outOfSchoolMentorSpreadsheetId, selectedMentee, outOfSchoolSelectedSchoolYear);
+    }
+
+    function displayOutOfSchoolResults(data) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('results').style.display = 'block';
+      toggleResultsBackButton(true);
+
+      const resultsContent = document.getElementById('resultsContent');
+      
+      // Handle case where data is missing or malformed
+      if (!data || !data.matches) {
+        resultsContent.innerHTML = `
+          <div class="no-matches">
+            <div class="no-matches-icon">⚠️</div>
+            <h3 style="color: #102937; margin-bottom: 12px;">Invalid Response</h3>
+            <p style="color: #124d54;">The server returned an unexpected response format.</p>
+            <p style="margin-top: 16px; font-size: 0.9em; color: #124d54;">
+              Please try again or contact support if the issue persists.
+            </p>
+          </div>
+        `;
+        document.getElementById('findAllOutOfSchoolBtn').disabled = false;
+        return;
+      }
+      
+      // Handle no matches found
+      if (data.matches.length === 0) {
+        resultsContent.innerHTML = `
+          <div class="no-matches">
+            <div class="no-matches-icon">🔍</div>
+            <h3 style="color: #102937; margin-bottom: 12px;">No Matches Found</h3>
+            <p style="color: #124d54;">No out-of-school mentor-mentee pairs were found with matching subjects and time slots.</p>
+            <p style="margin-top: 20px; font-size: 0.95em; color: #102937;">
+              <strong>Possible reasons:</strong>
+            </p>
+            <p style="margin-top: 12px; font-size: 0.9em; color: #124d54; padding-left: 20px;">
+              • No mentors and mentees share the same subject areas<br>
+              • No time slots overlap<br>
+              • Overlaps are less than 15 minutes
+            </p>
+          </div>
+        `;
+        document.getElementById('findAllOutOfSchoolBtn').disabled = false;
+        return;
+      }
+
+      // Display matches
+      let html = `<p style="margin-bottom: 24px; font-weight: 600; color: #102937;">
+        Found <strong style="color: #124d54;">${data.matches.length}</strong> out-of-school match(es)
+      </p>`;
+      
+      data.matches.forEach(match => {
+        html += `
+          <div class="match-card">
+            <div class="match-header">Out-of-School Match <span style="background: #124d54; color: white; padding: 4px 12px; border-radius: 6px; font-size: 0.8em; margin-left: 8px; font-weight: 600;">Subject Match</span></div>
+            <div class="person-info"><strong>Mentor:</strong> ${match.mentorName}</div>
+            <div class="person-info"><strong>Mentee:</strong> ${match.participantName} (Advisor: ${match.participantAdvisor})</div>
+            <div class="person-info"><strong>Matched Subjects:</strong> ${match.matchedSubjects.join(', ')}</div>
+            <div class="time-slots">
+              <strong style="color: #102937;">Available Times:</strong>
+              ${match.timeSlots.map(slot => `
+                <div class="time-slot">
+                  <strong>${slot.weekday}:</strong> ${slot.start} - ${slot.end}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      resultsContent.innerHTML = html;
+      document.getElementById('findAllOutOfSchoolBtn').disabled = false;
+    }
+
+    function displayOutOfSchoolPersonSearchResults(data) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('results').style.display = 'block';
+      toggleResultsBackButton(true);
+
+      const resultsContent = document.getElementById('resultsContent');
+      
+      if (data.matches.length === 0) {
+        resultsContent.innerHTML = `
+          <div class="no-matches">
+            <div class="no-matches-icon">🔍</div>
+            <h3 style="color: #102937; margin-bottom: 12px;">No Matching Mentors Found</h3>
+            <p style="color: #124d54;"><strong>${data.participantName}</strong> does not have any mentors with overlapping subject areas and time availability.</p>
+            <p style="margin-top: 16px; font-size: 0.9em; color: #124d54;">
+              This could mean:
+              <br>• No mentors offer the subjects this mentee is seeking
+              <br>• No time slots overlap
+              <br>• Overlaps are less than 15 minutes
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = `<p style="margin-bottom: 24px; font-weight: 600; color: #102937;">
+        Showing <strong style="color: #124d54;">${data.matches.length}</strong> out-of-school mentor(s) that match with ${data.participantType} <strong style="color: #102937;">${data.participantName}</strong>
+      </p>`;
+      
+      data.matches.forEach(match => {
+        html += `
+          <div class="mentor-card">
+            <div class="mentor-header">${match.mentorName} <span style="background: #124d54; color: white; padding: 4px 12px; border-radius: 6px; font-size: 0.8em; margin-left: 8px; font-weight: 600;">Out-of-School</span></div>
+            <div class="person-info"><strong>Matched Subjects:</strong> ${match.matchedSubjects.join(', ')}</div>
+            <div class="time-slots">
+              <strong style="color: #102937;">Matching Times:</strong>
+              ${match.timeSlots.map(slot => `
+                <div class="time-slot">
+                  <strong>${slot.weekday}:</strong> ${slot.start} - ${slot.end}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      resultsContent.innerHTML = html;
+    }
+
+
+    function displayResults(data) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('results').style.display = 'block';
+      toggleResultsBackButton(true);
+      
+      // Re-enable all buttons
+      document.getElementById('findAllBtn').disabled = false;
+      document.getElementById('findOneOnOneBtn').disabled = false;
+      document.getElementById('findClassroomBtn').disabled = false;
+      document.getElementById('searchPersonBtn').disabled = false;
+
+      const resultsContent = document.getElementById('resultsContent');
+      
+      // Handle case where data is missing or malformed
+      if (!data || !data.matches) {
+        resultsContent.innerHTML = `
+          <div class="no-matches">
+            <div class="no-matches-icon">⚠️</div>
+            <h3 style="color: #102937; margin-bottom: 12px;">Invalid Response</h3>
+            <p style="color: #124d54;">The server returned an unexpected response format.</p>
+            <p style="margin-top: 16px; font-size: 0.9em; color: #124d54;">
+              Please try again or contact support if the issue persists.
+            </p>
+          </div>
+        `;
+        return;
+      }
+      
+      // Handle no matches found
+      if (data.matches.length === 0) {
+        resultsContent.innerHTML = `
+          <div class="no-matches">
+            <div class="no-matches-icon">�</div>
+            <h3 style="color: #102937; margin-bottom: 12px;">No Matches Found</h3>
+            <p style="color: #124d54;">We couldn't find any mentor-participant pairs with matching time slots.</p>
+            <p style="margin-top: 20px; font-size: 0.95em; color: #102937;">
+              <strong>Possible reasons:</strong>
+            </p>
+            <p style="margin-top: 12px; font-size: 0.9em; color: #124d54; padding-left: 20px;">
+              • Mentors offering <strong>One-on-One</strong> support need mentees with overlapping times<br>
+              • Mentors offering <strong>Classroom Academic Support</strong> need advisors with overlapping times<br>
+              • Time slots must overlap within <strong>school hours (9:00 AM - 3:00 PM)</strong><br>
+              • Overlaps must be at least <strong>15 minutes</strong> long<br>
+              • Time slots must be on the <strong>same weekday</strong>
+            </p>
+            <p style="margin-top: 20px; font-size: 0.9em; color: #124d54;">
+              💡 <strong>Tips:</strong> Check that mentors and participants have entered their availability, and that the mentoring types align.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      // Display matches
+      let html = `<p style="margin-bottom: 24px; font-weight: 600; color: #102937;">
+        Found <strong style="color: #124d54;">${data.matches.length}</strong> total match(es)
+      </p>`;
+      
+      data.matches.forEach(match => {
+        const participantLabel = match.participantType === 'Mentee' ? 'Mentee' : 'Advisor';
+        const mentoringTypeBadge = match.mentoringType === 'One-on-One' 
+          ? '<span style="background: #124d54; color: white; padding: 4px 12px; border-radius: 6px; font-size: 0.8em; margin-left: 8px; font-weight: 600;">One-on-One</span>'
+          : '<span style="background: #102937; color: white; padding: 4px 12px; border-radius: 6px; font-size: 0.8em; margin-left: 8px; font-weight: 600;">Classroom</span>';
+        
+        html += `
+          <div class="match-card">
+            <div class="match-header">Match Found ${mentoringTypeBadge}</div>
+            <div class="person-info"><strong>Mentor:</strong> ${match.mentorName} (Advisor: ${match.mentorAdvisor})</div>
+            <div class="person-info"><strong>${participantLabel}:</strong> ${match.participantName} (Advisor: ${match.participantAdvisor})</div>
+            <div class="time-slots">
+              <strong style="color: #102937;">Available Times:</strong>
+              ${match.timeSlots.map(slot => `
+                <div class="time-slot">
+                  <strong>${slot.weekday}:</strong> ${slot.start} - ${slot.end}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      resultsContent.innerHTML = html;
+    }
+
+    function displayError(error) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('results').style.display = 'block';
+      toggleResultsBackButton(true);
+      
+      // Re-enable all buttons
+      document.getElementById('findAllBtn').disabled = false;
+      document.getElementById('findOneOnOneBtn').disabled = false;
+      document.getElementById('findClassroomBtn').disabled = false;
+      document.getElementById('searchPersonBtn').disabled = false;
+
+      const resultsContent = document.getElementById('resultsContent');
+      resultsContent.innerHTML = `
+        <div class="error">
+          <strong>Error:</strong> ${error.message}
+        </div>
+      `;
+    }
+
+    function toggleResultsBackButton(show) {
+      const backBtn = document.getElementById('resultsBackBtn');
+      if (!backBtn) {
+        return;
+      }
+      backBtn.style.display = show ? 'inline-block' : 'none';
+    }
+  </script>
+</body>
+</html>
