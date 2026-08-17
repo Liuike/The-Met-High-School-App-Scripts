@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      
+      .container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        max-width: 600px;
+        width: 100%;
+        padding: 40px;
+      }
+      
+      h1 {
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 28px;
+      }
+      
+      .subtitle {
+        color: #666;
+        margin-bottom: 30px;
+        font-size: 14px;
+      }
+      
+      .form-group {
+        margin-bottom: 20px;
+      }
+      
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #444;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      
+      input[type="text"],
+      textarea {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      
+      input[type="text"]:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+      
+      textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+      
+      .help-text {
+        font-size: 12px;
+        color: #888;
+        margin-top: 5px;
+      }
+      
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 30px;
+      }
+      
+      button {
+        flex: 1;
+        padding: 14px 24px;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+      
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+      }
+      
+      .btn-secondary {
+        background: #f5f5f5;
+        color: #666;
+      }
+      
+      .btn-secondary:hover {
+        background: #e0e0e0;
+      }
+      
+      .btn-danger {
+        background: #dc3545;
+        color: white;
+      }
+      
+      .btn-danger:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(220, 53, 69, 0.4);
+      }
+      
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+      
+      .status {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 6px;
+        font-size: 14px;
+        display: none;
+      }
+      
+      .status.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+      
+      .status.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+      
+      .status.info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+      }
+      
+      .loading {
+        display: none;
+        text-align: center;
+        margin-top: 20px;
+      }
+      
+      .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+      }
+      
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>WorkTracker Duplication</h1>
+      <p class="subtitle">Configure and run the template duplication process</p>
+      
+      <form id="configForm">
+        <div class="form-group">
+          <label for="templateId">Template Spreadsheet ID *</label>
+          <input type="text" id="templateId" required>
+          <div class="help-text">The spreadsheet ID containing all template sheets</div>
+        </div>
+        
+        <div class="form-group">
+          <label for="targetId">Target Spreadsheet ID *</label>
+          <input type="text" id="targetId" required>
+          <div class="help-text">The destination spreadsheet (should have a Roster sheet)</div>
+        </div>
+        
+        <div class="form-group">
+          <label for="ownerEmails">Owner Emails</label>
+          <textarea id="ownerEmails" placeholder="email1@example.com&#10;email2@example.com"></textarea>
+          <div class="help-text">One email per line. These users will have full access to all sheets.</div>
+        </div>
+        
+        <div class="button-group">
+          <button type="button" class="btn-secondary" onclick="resetForm()">Reset</button>
+          <button type="submit" class="btn-primary">Run Duplication</button>
+        </div>
+      </form>
+      
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p style="margin-top: 10px; color: #666;">Processing...</p>
+        <p style="margin-top: 10px; color: #888; font-size: 13px;">⏱️ This may take upwards of 10 minutes depending on the number of students, feel free to navigate to another page in the meantime</p>
+      </div>
+      
+      <div class="status" id="status"></div>
+      
+      <hr style="margin: 30px 0; border: none; border-top: 1px solid #e0e0e0;">
+      
+      <div style="text-align: center;">
+        <h3 style="color: #333; margin-bottom: 10px; font-size: 18px;">Reset Target Spreadsheet</h3>
+        <p style="color: #666; font-size: 14px; margin-bottom: 15px;">Delete all sheets except Roster from the target spreadsheet</p>
+        <button type="button" class="btn-danger" onclick="resetTargetSpreadsheet()" id="resetBtn" style="width: 100%; max-width: 300px;">
+          Reset Target Spreadsheet
+        </button>
+        <p style="color: #dc3545; font-size: 12px; margin-top: 10px;">⚠️ Warning: This action cannot be undone</p>
+      </div>
+    </div>
+    
+    <script>
+      // Load default values when page loads
+      window.onload = function() {
+        google.script.run
+          .withSuccessHandler(function(config) {
+            document.getElementById('templateId').value = config.templateSpreadsheetId;
+            document.getElementById('targetId').value = config.targetSpreadsheetId;
+            if (config.ownerEmails && config.ownerEmails.length > 0) {
+              document.getElementById('ownerEmails').value = config.ownerEmails.join('\n');
+            }
+          })
+          .getConfigValues();
+      };
+      
+      // Handle form submission
+      document.getElementById('configForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        var templateId = document.getElementById('templateId').value.trim();
+        var targetId = document.getElementById('targetId').value.trim();
+        var ownerEmailsText = document.getElementById('ownerEmails').value.trim();
+        var ownerEmails = ownerEmailsText ? ownerEmailsText.split('\n').map(e => e.trim()).filter(e => e) : [];
+        
+        // Validate
+        if (!templateId || !targetId) {
+          showStatus('Please fill in all required fields', 'error');
+          return;
+        }
+        
+        // Show loading
+        document.querySelector('.btn-primary').disabled = true;
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('status').style.display = 'none';
+        
+        // Run the duplication
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFailure)
+          .runDuplicationWithConfig(templateId, targetId, ownerEmails);
+      });
+      
+      function onSuccess(result) {
+        document.querySelector('.btn-primary').disabled = false;
+        document.getElementById('loading').style.display = 'none';
+        
+        if (result.success) {
+          showStatus('Success! Created ' + result.createdCount + ' student sheet(s). ' + result.message, 'success');
+        } else {
+          showStatus('Error: ' + (result.error || 'Unknown error occurred'), 'error');
+        }
+      }
+      
+      function onFailure(error) {
+        document.querySelector('.btn-primary').disabled = false;
+        document.getElementById('loading').style.display = 'none';
+        showStatus('Error: ' + error.message, 'error');
+      }
+      
+      function showStatus(message, type) {
+        var statusDiv = document.getElementById('status');
+        statusDiv.textContent = message;
+        statusDiv.className = 'status ' + type;
+        statusDiv.style.display = 'block';
+      }
+      
+      function resetForm() {
+        window.onload();
+        document.getElementById('status').style.display = 'none';
+      }
+      
+      function resetTargetSpreadsheet() {
+        if (!confirm('Are you sure you want to reset the target spreadsheet?\n\nThis will DELETE ALL SHEETS except Roster.\n\nThis action CANNOT be undone!')) {
+          return;
+        }
+        
+        var targetId = document.getElementById('targetId').value.trim();
+        if (!targetId) {
+          showStatus('Please enter a Target Spreadsheet ID first', 'error');
+          return;
+        }
+        
+        // Disable button and show loading
+        document.getElementById('resetBtn').disabled = true;
+        document.getElementById('resetBtn').textContent = 'Resetting...';
+        document.getElementById('status').style.display = 'none';
+        
+        // Call reset function
+        google.script.run
+          .withSuccessHandler(function(result) {
+            document.getElementById('resetBtn').disabled = false;
+            document.getElementById('resetBtn').textContent = 'Reset Target Spreadsheet';
+            showStatus('Success! Deleted ' + result.deleted + ' sheet(s). Kept: ' + result.kept.join(', '), 'success');
+          })
+          .withFailureHandler(function(error) {
+            document.getElementById('resetBtn').disabled = false;
+            document.getElementById('resetBtn').textContent = 'Reset Target Spreadsheet';
+            showStatus('Error: ' + error.message, 'error');
+          })
+          .resetTargetSpreadsheetFromUI(targetId);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+      color: #333;
+    }
+    
+    h1 {
+      color: #1a73e8;
+      border-bottom: 2px solid #1a73e8;
+      padding-bottom: 10px;
+    }
+    
+    h2 {
+      color: #555;
+      margin-top: 30px;
+      margin-bottom: 15px;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #555;
+    }
+    
+    input[type="text"], select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26,115,232,0.2);
+    }
+    
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      transition: background-color 0.2s;
+    }
+    
+    .btn-primary {
+      background-color: #1a73e8;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background-color: #1557b0;
+    }
+    
+    .btn-secondary {
+      background-color: #5f6368;
+      color: white;
+    }
+    
+    .btn-secondary:hover {
+      background-color: #4a4e51;
+    }
+    
+    .btn-success {
+      background-color: #34a853;
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background-color: #2d8e47;
+    }
+    
+    .btn-warning {
+      background-color: #fbbc04;
+      color: #333;
+    }
+    
+    .btn-warning:hover {
+      background-color: #e5ab00;
+    }
+    
+    .btn-danger {
+      background-color: #d93025;
+      color: white;
+      padding: 6px 12px;
+    }
+    
+    .btn-danger:hover {
+      background-color: #b52a1f;
+    }
+    
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    
+    .status {
+      padding: 10px;
+      border-radius: 4px;
+      margin-top: 10px;
+    }
+    
+    .status-success {
+      background-color: #e6f4ea;
+      color: #1e8e3e;
+      border: 1px solid #1e8e3e;
+    }
+    
+    .status-error {
+      background-color: #fce8e6;
+      color: #d93025;
+      border: 1px solid #d93025;
+    }
+    
+    .status-info {
+      background-color: #e8f0fe;
+      color: #1a73e8;
+      border: 1px solid #1a73e8;
+    }
+    
+    .trigger-status {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .trigger-active {
+      background-color: #e6f4ea;
+      color: #1e8e3e;
+    }
+    
+    .trigger-inactive {
+      background-color: #fce8e6;
+      color: #d93025;
+    }
+    
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #1a73e8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .note {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📊 Internship Status Tracker</h1>
+  
+  <div class="card">
+    <h2>⚙️ Trigger Status</h2>
+    <p>
+      Monthly Trigger: 
+      <span id="triggerStatus" class="trigger-status trigger-inactive">Checking...</span>
+    </p>
+    <button class="btn-primary" onclick="refreshTriggers()">
+      🔄 Refresh Triggers
+    </button>
+    <div id="triggerMessage" class="status hidden"></div>
+  </div>
+  
+  <div class="card">
+    <h2>📋 Spreadsheet Configuration</h2>
+    <div class="form-group">
+      <label for="complianceId">Compliance Spreadsheet ID</label>
+      <input type="text" id="complianceId" placeholder="Enter spreadsheet ID...">
+      <p class="note">Source: Contains compliance and internship status data</p>
+    </div>
+    <div class="form-group">
+      <label for="complianceSheetName">Compliance Sheet Name</label>
+      <input type="text" id="complianceSheetName" placeholder="e.g., Equality Internship Status">
+      <p class="note">Name of the sheet within the Compliance spreadsheet</p>
+    </div>
+    <div class="form-group">
+      <label for="ltiDataId">LTI Data Spreadsheet ID</label>
+      <input type="text" id="ltiDataId" placeholder="Enter spreadsheet ID...">
+      <p class="note">Destination: Contains Data, Month, and Percentage only Data sheets</p>
+    </div>
+    <div class="form-group">
+      <label for="ltiDataSheetName">Data Sheet Name</label>
+      <input type="text" id="ltiDataSheetName" placeholder="e.g., Data">
+      <p class="note">Name of the main data sheet in the LTI spreadsheet</p>
+    </div>
+    <div class="form-group">
+      <label for="ltiMonthSheetName">Month Sheet Name</label>
+      <input type="text" id="ltiMonthSheetName" placeholder="e.g., Month">
+      <p class="note">Name of the monthly summary sheet</p>
+    </div>
+    <div class="form-group">
+      <label for="ltiPercentageSheetName">Percentage Data Sheet Name</label>
+      <input type="text" id="ltiPercentageSheetName" placeholder="e.g., Percentage only Data">
+      <p class="note">Name of the percentage-only data sheet</p>
+    </div>
+    <button class="btn-secondary" onclick="saveConfig()">
+      💾 Save Spreadsheet Configuration
+    </button>
+    <div id="configMessage" class="status hidden"></div>
+  </div>
+  
+  <div class="card">
+    <h2>▶️ Manual Run</h2>
+    <p>Run the internship status processing manually:</p>
+    <button class="btn-warning" onclick="runTest()">
+      🧪 Test Run (Fake Date 13/1)
+    </button>
+    <button class="btn-success" onclick="runProduction()">
+      🚀 Production Run (Current Date)
+    </button>
+    <div id="runMessage" class="status hidden"></div>
+  </div>
+  
+  <div class="card">
+    <h2>ℹ️ Information</h2>
+    <p><strong>Automatic Schedule:</strong> Runs on the 1st of each month at 8 AM</p>
+    <p><strong>What it does:</strong></p>
+    <ul>
+      <li>Reads student internship data from the Compliance spreadsheet</li>
+      <li>Aggregates data by advisor and grade level</li>
+      <li>Updates three sheets: Data, Month, and Percentage only Data</li>
+    </ul>
+    <p><strong>New School Year Setup:</strong></p>
+    <ol>
+      <li>Update the Spreadsheet IDs above with new spreadsheet links</li>
+      <li>Update the Advisor Configuration with new teachers and grades</li>
+      <li>Click "Save" for both sections</li>
+      <li>Run a Test to verify everything works</li>
+    </ol>
+  </div>
+
+  <script>
+    // Load current config on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      loadConfig();
+      loadTriggerStatus();
+    });
+    
+    function loadConfig() {
+      google.script.run
+        .withSuccessHandler(function(config) {
+          document.getElementById('complianceId').value = config.complianceSpreadsheetId || '';
+          document.getElementById('complianceSheetName').value = config.complianceSheetName || '';
+          document.getElementById('ltiDataId').value = config.ltiDataSpreadsheetId || '';
+          document.getElementById('ltiDataSheetName').value = config.ltiDataSheetName || '';
+          document.getElementById('ltiMonthSheetName').value = config.ltiMonthSheetName || '';
+          document.getElementById('ltiPercentageSheetName').value = config.ltiPercentageSheetName || '';
+        })
+        .withFailureHandler(function(error) {
+          showMessage('configMessage', 'Error loading config: ' + error.message, 'error');
+        })
+        .getConfig();
+    }
+    
+    function loadTriggerStatus() {
+      google.script.run
+        .withSuccessHandler(function(status) {
+          const el = document.getElementById('triggerStatus');
+          if (status.hasTrigger) {
+            el.textContent = 'Active (' + status.triggerCount + ' trigger)';
+            el.className = 'trigger-status trigger-active';
+          } else {
+            el.textContent = 'Inactive';
+            el.className = 'trigger-status trigger-inactive';
+          }
+        })
+        .withFailureHandler(function(error) {
+          document.getElementById('triggerStatus').textContent = 'Error';
+        })
+        .getTriggerStatus();
+    }
+    
+    function refreshTriggers() {
+      showMessage('triggerMessage', '<span class="spinner"></span> Refreshing triggers...', 'info');
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          showMessage('triggerMessage', result.message, result.success ? 'success' : 'error');
+          loadTriggerStatus();
+        })
+        .withFailureHandler(function(error) {
+          showMessage('triggerMessage', 'Error: ' + error.message, 'error');
+        })
+        .refreshTriggers();
+    }
+    
+    function saveConfig() {
+      const complianceId = document.getElementById('complianceId').value.trim();
+      const ltiDataId = document.getElementById('ltiDataId').value.trim();
+      const sheetNames = {
+        complianceSheetName: document.getElementById('complianceSheetName').value.trim(),
+        ltiDataSheetName: document.getElementById('ltiDataSheetName').value.trim(),
+        ltiMonthSheetName: document.getElementById('ltiMonthSheetName').value.trim(),
+        ltiPercentageSheetName: document.getElementById('ltiPercentageSheetName').value.trim()
+      };
+      
+      showMessage('configMessage', '<span class="spinner"></span> Saving configuration...', 'info');
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          showMessage('configMessage', result.message, result.success ? 'success' : 'error');
+        })
+        .withFailureHandler(function(error) {
+          showMessage('configMessage', 'Error: ' + error.message, 'error');
+        })
+        .updateSpreadsheetIds(complianceId, ltiDataId, sheetNames);
+    }
+    
+    function runTest() {
+      showMessage('runMessage', '<span class="spinner"></span> Running test process...', 'info');
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          showMessage('runMessage', result.message, result.success ? 'success' : 'error');
+        })
+        .withFailureHandler(function(error) {
+          showMessage('runMessage', 'Error: ' + error.message, 'error');
+        })
+        .runProcessNow();
+    }
+    
+    function runProduction() {
+      if (!confirm('This will update the spreadsheets with the current date. Continue?')) {
+        return;
+      }
+      
+      showMessage('runMessage', '<span class="spinner"></span> Running production process...', 'info');
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          showMessage('runMessage', result.message, result.success ? 'success' : 'error');
+        })
+        .withFailureHandler(function(error) {
+          showMessage('runMessage', 'Error: ' + error.message, 'error');
+        })
+        .runProcessProduction();
+    }
+    
+    function showMessage(elementId, message, type) {
+      const el = document.getElementById(elementId);
+      el.innerHTML = message;
+      el.className = 'status status-' + type;
+      el.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>

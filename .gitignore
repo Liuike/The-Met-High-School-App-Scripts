@@ -1,0 +1,23 @@
+# Google Apps Script deployment metadata (contains the live Script ID)
+**/.clasp.json
+
+# Local, school-specific configuration. Copy the corresponding *.example.js file
+# when setting up a project locally.
+**/src/Config.js
+**/src/mapSupervisor.js
+
+# Student, roster, form-response, and generated calendar exports
+**/*.csv
+**/*.ics
+**/data/
+**/exports/
+**/calendar_events/
+**/pathway_interview_data/
+
+# Credentials and local tooling
+.env
+.env.*
+!.env.example
+**/.venv/
+**/node_modules/
+*.log
